@@ -1,0 +1,64 @@
+Review and improve this code:
+
+        ```
+        ```python
+import requests
+from bs4 import BeautifulSoup
+import csv
+from urllib.parse import urljoin
+
+def fetch_page(url):
+    """Fetch page with error handling"""
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()  # Check for HTTP errors
+        return response.text
+    except Exception as e:
+        print(f"Error fetching {url}: {e}")
+        return None
+
+def parse_headlines(html):
+    """Extract top 5 headlines from BBC News HTML"""
+    soup = BeautifulSoup(html, 'html.parser')
+    # BBC News uses: <h2 class="gs-c-promo-heading__title gel-pica-bold nw-o-link-split__text" for headlines in main section
+    headlines = []
+    for item in soup.select('article > h3.gs-c-promo-heading__title'):
+        headline = item.get_text(strip=True)
+        link = item.find('a')['href']  # Get the link
+        headlines.append({
+            'Headline': headline,
+            'Source_URL': urljoin('https://www.bbc.com', link)  # Fix relative URLs
+        })
+    return headlines[:5]  # Return max 5 headlines
+
+def save_to_csv(headlines, filename='news_headlines.csv'):
+    """Write headlines to CSV with headers"""
+    with open(filename, 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=['Headline', 'Source_URL'])
+        writer.writeheader()
+        writer.writerows(headlines)
+
+if __name__ == "__main__":
+    url = "https://www.bbc.com/news"
+    html = fetch_page(url)
+    if html:
+        headlines = parse_headlines(html)
+        save_to_csv(headlines)
+        print(f"Saved {len(headlines)} headlines to news_headlines.csv")
+```
+        ```
+
+        <think>
+        Let me carefully analyze this code:
+
+        1. **Correctness**: Does the logic work as intended?
+        2. **Error Handling**: Are edge cases handled properly?
+        3. **Code Quality**: Is it readable and well-structured?
+        4. **Best Practices**: Does it follow Python conventions?
+        5. **Performance**: Any obvious improvements?
+        6. **Security**: Any potential issues?
+
+        I'll think through each aspect and provide improvements.
+        </think>
+
+        Please provide the improved version with explanations of key changes made.

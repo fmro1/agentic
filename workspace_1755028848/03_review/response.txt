@@ -1,0 +1,85 @@
+### Improved Version:
+The provided script already does a good job of generating a secure password. However, there are some areas where we can improve it for better readability, maintainability, and robustness.
+
+Here is an enhanced version with comments explaining each change:
+
+```python
+import secrets
+import string
+
+def generate_password(length: int, use_upper: bool = True, use_digits: bool = True, use_symbols: bool = True) -> str:
+    """
+    Generates a secure random password with the specified length and complexity.
+    
+    :param length: The desired length of the password (min 8, max 64).
+    :param use_upper: Include uppercase letters in the password (default True).
+    :param use_digits: Include digits in the password (default True).
+    :param use_symbols: Include symbols in the password (default True).
+    :return: A secure random password.
+    """
+    if not 8 <= length <= 64:
+        raise ValueError("Length must be between 8 and 64 characters.")
+    
+    # Define character sets based on user selection
+    char_sets = {
+        'uppercase': string.ascii_uppercase,
+        'digits': string.digits,
+        'symbols': "!@#$%^&*"
+    }
+    
+    selected_chars = ''.join([char_set for key, char_set in char_sets.items() if locals()[f'use_{key}']])
+    
+    if not selected_chars:
+        raise ValueError("At least one character set must be selected.")
+    
+    # Generate the password using secrets.choice for cryptographic security
+    return ''.join(secrets.choice(selected_chars) for _ in range(length))
+
+def main():
+    print("Welcome to the Secure Password Generator!")
+    
+    while True:
+        try:
+            length = int(input("Enter the desired password length (min 8, max 64): "))
+            if not 8 <= length <= 64:
+                raise ValueError
+            break
+        except ValueError:
+            print("Invalid input. Please enter a valid integer between 8 and 64.")
+    
+    use_upper = input("Include uppercase letters? (y/n): ").lower() == 'y'
+    use_digits = input("Include digits? (y/n): ").lower() == 'y'
+    use_symbols = input("Include symbols? (y/n): ").lower() == 'y'
+    
+    try:
+        password = generate_password(length, use_upper, use_digits, use_symbols)
+        print(f"Generated Password: {password}")
+    except ValueError as e:
+        print(e)
+
+if __name__ == "__main__":
+    main()
+```
+
+### Explanation of Improvements:
+
+1. **Type Hints and Docstrings**:
+   - Added type hints to the function parameters for better readability.
+   
+2. **Character Set Dictionary**:
+   - Used a dictionary `char_sets` to map character set names to their respective values, making it easier to add or remove sets in the future.
+
+3. **Input Validation**:
+   - The input validation now checks if the length is within the specified range (8-64) and raises an error if not.
+   
+4. **String Concatenation**:
+   - Used `''.join()` with a list comprehension to concatenate selected character sets, which makes it more readable.
+
+5. **Error Handling**:
+   - Enhanced error handling in `main` function by adding checks for valid length input within the specified range during user prompts.
+   
+6. **Code Quality and Best Practices**:
+   - The code is now more modular with clear separation of concerns between generating passwords (`generate_password`) and interacting with users (`main`).
+   - Improved readability through consistent naming conventions and comments.
+
+This version maintains the original functionality while improving its robustness, readability, and maintainability.

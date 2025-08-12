@@ -1,0 +1,70 @@
+```python
+import secrets
+import string
+
+def generate_password(length, use_upper=True, use_digits=True, use_symbols=True):
+    """
+    Generates a secure random password with the specified length and complexity.
+    
+    :param length: The desired length of the password (min 8, max 64).
+    :param use_upper: Include uppercase letters in the password (default True).
+    :param use_digits: Include digits in the password (default True).
+    :param use_symbols: Include symbols in the password (default True).
+    :return: A secure random password.
+    """
+    if length < 8 or length > 64:
+        raise ValueError("Length must be between 8 and 64 characters.")
+    
+    # Define character sets based on user selection
+    selected_chars = ""
+    if use_upper:
+        selected_chars += string.ascii_uppercase
+    if use_digits:
+        selected_chars += string.digits
+    if use_symbols:
+        selected_chars += "!@#$%^&*"
+    
+    if not selected_chars:
+        raise ValueError("At least one character set must be selected.")
+    
+    # Generate the password using secrets.choice for cryptographic security
+    password = ''.join(secrets.choice(selected_chars) for _ in range(length))
+    return password
+
+def main():
+    print("Welcome to the Secure Password Generator!")
+    
+    while True:
+        try:
+            length = int(input("Enter the desired password length (min 8, max 64): "))
+            break
+        except ValueError:
+            print("Invalid input. Please enter a valid integer.")
+    
+    use_upper = input("Include uppercase letters? (y/n): ").lower() == 'y'
+    use_digits = input("Include digits? (y/n): ").lower() == 'y'
+    use_symbols = input("Include symbols? (y/n): ").lower() == 'y'
+    
+    try:
+        password = generate_password(length, use_upper, use_digits, use_symbols)
+        print(f"Generated Password: {password}")
+    except ValueError as e:
+        print(e)
+
+if __name__ == "__main__":
+    main()
+```
+
+### Explanation:
+1. **Imports**: The `secrets` and `string` modules are imported for generating secure random numbers and accessing predefined character sets.
+2. **Function `generate_password`**:
+   - Validates the length input to ensure it's within the specified range (8 to 64 characters).
+   - Builds a string of selected character sets based on user preferences.
+   - Raises an error if no character sets are selected.
+   - Generates a password by randomly choosing characters from the selected set using `secrets.choice`.
+3. **Function `main`**:
+   - Prompts the user for the desired password length and complexity options (uppercase, digits, symbols).
+   - Calls the `generate_password` function with user inputs and prints the generated password.
+   - Handles exceptions to ensure valid input.
+
+This code is a simple, secure, and user-friendly CLI-based password generator that meets the specified requirements.

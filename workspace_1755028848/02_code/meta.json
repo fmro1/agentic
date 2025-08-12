@@ -1,0 +1,6 @@
+{
+  "name": "code",
+  "model": "qwen2.5-coder:7b",
+  "duration": 10.962418556213379,
+  "has_thinking": false
+}

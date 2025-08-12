@@ -1,0 +1,52 @@
+Here's a concise, actionable plan for creating a secure password generator with length and complexity options:
+
+---
+
+### **Overview**  
+A CLI-based password generator that creates **truly random, secure passwords** with customizable length (min 8) and complexity (uppercase, numbers, symbols). Uses Python's `secrets` module for cryptographic security.
+
+---
+
+### **Requirements**  
+1. **Length**: User-specified integer (min 8, max 64).  
+2. **Complexity**: Toggle for:  
+   - Uppercase letters (A-Z)  
+   - Numbers (0-9)  
+   - Symbols (!@#$% etc.)  
+3. **Security**: Uses `secrets` (not `random`) for entropy.  
+4. **Input Validation**: Reject invalid inputs (e.g., non-integer length).  
+
+---
+
+### **Main Components**  
+1. **Character Set Builder**: Generates sets for uppercase, digits, and symbols.  
+2. **Complexity Filter**: Applies user-selected character sets (e.g., `if use_symbols: add "!@#$%"`).  
+3. **Password Generator**: Combines sets into a random string of specified length.  
+
+---
+
+### **Implementation Steps**  
+1. **Import `secrets`** (for cryptographically secure randomness).  
+2. **Define character sets** (e.g., `chars_upper = string.ascii_uppercase`).  
+3. **Build complexity filter**:  
+   ```python
+   selected_chars = ""
+   if use_upper: selected_chars += string.ascii_uppercase
+   if use_digits: selected_chars += string.digits
+   if use_symbols: selected_chars += "!@#$%^&*"
+   ```  
+4. **Generate password**:  
+   ```python
+   password = secrets.choice(selected_chars)  # Repeat for length times
+   ```  
+5. **CLI loop**: Prompt user for length + complexity flags, then output password.  
+
+---
+
+### **Why This Works**  
+- ✅ **Secure**: `secrets` avoids predictability (critical for passwords).  
+- ✅ **Minimal**: No external dependencies beyond standard Python libraries.  
+- ✅ **User-Friendly**: Clear CLI prompts for length and complexity toggles.  
+
+**Total steps**: 5 (under 150 words).  
+*No examples, no edge-case handling beyond requirements — keeps it lean.*

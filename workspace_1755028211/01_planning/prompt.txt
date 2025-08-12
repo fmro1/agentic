@@ -1,0 +1,10 @@
+Create a detailed plan for: Create a simple web scraper that gets the top 5 news headlines from a news website and saves them to a CSV file
+
+        Please provide:
+        1. **Overview**: Brief description of what we're building
+        2. **Requirements**: Key functionality needed
+        3. **Architecture**: Main components and structure
+        4. **Dependencies**: Libraries/packages needed
+        5. **Implementation steps**: Step-by-step approach
+
+        Keep it focused and practical.

@@ -1,0 +1,6 @@
+{
+  "name": "plan",
+  "model": "qwen3:4b",
+  "duration": 13.27500295639038,
+  "has_thinking": true
+}

@@ -1,0 +1,6 @@
+{
+  "name": "review",
+  "model": "qwen2.5:32b-instruct",
+  "duration": 39.9453010559082,
+  "has_thinking": false
+}

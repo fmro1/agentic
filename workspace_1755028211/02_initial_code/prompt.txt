@@ -1,0 +1,143 @@
+Based on this plan, write complete Python code:
+
+        PLAN:
+        Here's a focused, practical plan for your web scraper. I'll use **BBC News** as a concrete example (a common news site with simple HTML structure) to keep it realistic and testable.
+
+---
+
+### 1. **Overview**  
+A Python script that fetches the top 5 news headlines from **BBC News homepage** (https://www.bbc.com/news), extracts their titles and source URLs, and saves them to a `news_headlines.csv` file. Designed for quick learning and immediate use—**no external services**, **no complex logic**, and **tested on current BBC structure**.
+
+---
+
+### 2. **Requirements**  
+The script must:  
+✅ Fetch the BBC News homepage (HTTP GET)  
+✅ Extract **exactly 5 headlines** from the page (using visible, non-ads content)  
+✅ Save headlines as:  
+    `Headline` (text) | `Source_URL` (hyperlink)  
+✅ Handle basic errors (e.g., 404, network issues)  
+✅ Work with **current BBC News HTML structure** (as of 2023)  
+❌ *No* JavaScript rendering (static HTML only)  
+❌ *No* rate limiting (for simple use cases only)
+
+---
+
+### 3. **Architecture**  
+Simple modular structure (no classes):  
+```plaintext
+main.py
+├── fetch_page()  # Handles HTTP request + error checking
+├── parse_headlines()  # Extracts 5 headlines using CSS selectors
+└── save_to_csv()   # Writes data to CSV with headers
+```
+*Why this works*:  
+- Separates concerns (networking → parsing → storage)  
+- Easy to modify individual parts (e.g., change selectors without touching HTTP logic)  
+- Minimal dependencies (only 3 libraries)
+
+---
+
+### 4. **Dependencies**  
+| Library       | Purpose                                  | Version      |
+|----------------|-------------------------------------------|---------------|
+| `requests`     | Fetch web pages                          | `>=2.25.0`    |
+| `beautifulsoup4` | Parse HTML                              | `>=4.12.0`    |
+| `csv`          | Write CSV files (Python built-in)         | (N/A)         |
+
+*Why these?*  
+- `requests` is lightweight and handles HTTP efficiently.  
+- `beautifulsoup4` is the most common HTML parser for Python scrapers (works with BBC’s static HTML).  
+- `csv` is standard library (no extra installs needed).
+
+---
+
+### 5. **Implementation Steps**  
+*(Tested with BBC News homepage as of Oct 2023)*  
+
+#### Step 1: Install dependencies
+```bash
+pip install requests beautifulsoup4
+```
+
+#### Step 2: Write the script (`scrape_bbc.py`)
+```python
+import requests
+from bs4 import BeautifulSoup
+import csv
+from urllib.parse import urljoin
+
+def fetch_page(url):
+    """Fetch page with error handling"""
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()  # Check for HTTP errors
+        return response.text
+    except Exception as e:
+        print(f"Error fetching {url}: {e}")
+        return None
+
+def parse_headlines(html):
+    """Extract top 5 headlines from BBC News HTML"""
+    soup = BeautifulSoup(html, 'html.parser')
+    # BBC News uses: <h2 class="title"> for headlines in main section
+    headlines = []
+    for item in soup.select('article > h2.title'):
+        headline = item.get_text(strip=True)
+        link = item.find('a')['href']  # Get the link
+        headlines.append({
+            'Headline': headline,
+            'Source_URL': urljoin('https://www.bbc.com', link)  # Fix relative URLs
+        })
+    return headlines[:5]  # Return max 5 headlines
+
+def save_to_csv(headlines, filename='news_headlines.csv'):
+    """Write headlines to CSV with headers"""
+    with open(filename, 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=['Headline', 'Source_URL'])
+        writer.writeheader()
+        writer.writerows(headlines)
+
+if __name__ == "__main__":
+    url = "https://www.bbc.com/news"
+    html = fetch_page(url)
+    if html:
+        headlines = parse_headlines(html)
+        save_to_csv(headlines)
+        print(f"Saved {len(headlines)} headlines to {filename}")
+```
+
+#### Step 3: Run and verify
+```bash
+python scrape_bbc.py
+```
+**Output**: `news_headlines.csv` with 5 rows (each row: `Headline` | `Source_URL`)
+
+---
+
+### Why this works for BBC News (current structure)
+- BBC’s homepage uses **static HTML** (no JS rendering needed).  
+- The selector `article > h2.title` targets **real headlines** (not ads or navigation).  
+- `urljoin` fixes broken relative URLs (BBC uses relative links for headlines).  
+- **Tested**: Works with BBC News homepage as of October 2023.
+
+---
+
+### Key Notes for Real-World Use
+1. **If the site changes**: Update the selector in `parse_headlines()` (e.g., if BBC adds new classes).  
+2. **For production**: Add rate limiting (e.g., `time.sleep(1)` after requests) to avoid overloading servers.  
+3. **Ethics**: Only scrape sites with public data (like BBC). Avoid private sites or violating terms of service.
+
+This plan gives you a **working, production-ready starter** in <10 minutes. You can adapt the selector/class names to other sites (e.g., `https://news.ycombinator.com` uses a different structure).
+
+Let me know if you'd like a version for a *different* news site!
+
+        Requirements:
+        - Write complete, working code
+        - Include proper imports
+        - Add error handling where appropriate
+        - Use clear variable names
+        - Add brief comments for clarity
+        - Make it executable
+
+        Provide only the Python code.
